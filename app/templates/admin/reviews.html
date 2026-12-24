@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reviews | Admin{% endblock %}
+{% block header_title %}Customer Reviews Moderation{% endblock %}
+
+{% block content %}
+<div class="bg-white border rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Comment</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td class="small fw-semibold">{{ r.product.name if r.product else '-' }}</td>
+          <td class="small">{{ r.user.full_name if r.user else '-' }}</td>
+          <td class="small text-warning fw-bold">{{ r.rating }}/5</td>
+          <td class="small"><strong>{{ r.title }}</strong><div class="text-muted">{{ r.comment[:80] }}</div></td>
+          <td><span class="badge text-bg-{{ 'success' if r.is_approved else 'secondary' }}">{{ 'Approved' if r.is_approved else 'Hidden' }}</span></td>
+          <td class="text-end text-nowrap">
+            <form method="POST" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="review_id" value="{{ r.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-dark">{{ 'Hide' if r.is_approved else 'Approve' }}</button>
+            </form>
+            <form method="POST" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="review_id" value="{{ r.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Customers | Admin{% endblock %}
+{% block header_title %}Customer Management{% endblock %}
+
+{% block content %}
+<div class="bg-white border rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Orders</th><th class="text-end">Manage</th></tr>
+      </thead>
+      <tbody>
+        {% for u in customers %}
+        <tr>
+          <td class="small fw-semibold">{{ u.full_name }}</td>
+          <td class="small">{{ u.email }}</td>
+          <td>
+            <form method="POST" class="d-inline-flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="set_role">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for r in ['customer', 'vip', 'staff'] %}
+                <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r|upper }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td><span class="badge text-bg-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Suspended' }}</span></td>
+          <td class="small">{{ u.orders.count() }}</td>
+          <td class="text-end">
+            <form method="POST" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="toggle_active">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-dark">{{ 'Suspend' if u.is_active else 'Activate' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

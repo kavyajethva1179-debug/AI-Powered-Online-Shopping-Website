@@ -1,0 +1,37 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Messages | Admin{% endblock %}
+{% block header_title %}Customer Contact Messages{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column gap-3">
+  {% for m in messages %}
+  <div class="bg-white border rounded-4 p-4">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <h2 class="h6 fw-bold mb-0">{{ m.subject }}</h2>
+        <div class="small text-muted">{{ m.name }} ({{ m.email }}) • {{ m.created_at.strftime('%b %d, %Y %H:%M') if m.created_at else '' }}</div>
+      </div>
+      <span class="badge text-bg-{{ 'success' if m.status == 'resolved' else ('warning' if m.status == 'in_progress' else 'primary') }}">{{ m.status.replace('_', ' ')|title }}</span>
+    </div>
+    <p class="small mb-3">{{ m.message }}</p>
+    <form method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="message_id" value="{{ m.id }}">
+      <div class="col-md-7">
+        <input name="admin_reply" type="text" class="form-control form-control-sm" placeholder="Reply to customer (sends email/notification)..." value="{{ m.admin_reply or '' }}">
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          {% for st in ['new', 'in_progress', 'resolved'] %}
+          <option value="{{ st }}" {% if m.status == st %}selected{% endif %}>{{ st.replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-dark btn-sm w-100">Update</button>
+      </div>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

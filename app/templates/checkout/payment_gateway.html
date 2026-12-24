@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Complete Payment | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          {% if payment_mode == 'live' and razorpay_ready %}
+          <span class="badge text-bg-success"><i class="bi bi-shield-check me-1"></i>RAZORPAY LIVE CHECKOUT</span>
+          {% elif razorpay_ready %}
+          <span class="badge text-bg-primary"><i class="bi bi-shield-lock me-1"></i>RAZORPAY TEST MODE</span>
+          {% else %}
+          <span class="badge text-bg-warning"><i class="bi bi-shield-lock me-1"></i>SANDBOX QA FALLBACK</span>
+          {% endif %}
+          <span class="small text-muted">Order {{ order.order_number }}</span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-1">Complete Secure Payment</h1>
+        <p class="text-muted small mb-4">
+          Amount Payable ({{ currency_code }}):
+          <strong class="text-dark fs-4 tabular-nums">{{ currency_symbol }}{{ '%.2f'|format(order.total_amount|float) }}</strong>
+        </p>
+
+        {% if rzp_error %}
+        <div class="alert alert-danger small mb-4">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ rzp_error }}
+        </div>
+        {% endif %}
+
+        {% if razorpay_ready and rzp_order %}
+        <!-- Official Razorpay Standard Checkout Integration -->
+        <div class="bg-light border rounded-3 p-3 mb-4 small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Gateway Order ID</span>
+            <code class="fw-semibold">{{ rzp_order.id }}</code>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Customer</span>
+            <span>{{ order.shipping_full_name }}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Supported Methods</span>
+            <span>UPI, Cards, NetBanking, Wallets</span>
+          </div>
+        </div>
+
+        <div id="rzpStatusAlert" class="alert alert-info d-none small mb-3" role="status"></div>
+
+        <div class="d-grid gap-2">
+          <button id="rzpPayBtn" type="button" class="btn btn-gold btn-lg">
+            <span id="rzpBtnSpinner" class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>
+            <span id="rzpBtnLabel">Pay {{ currency_symbol }}{{ '%.2f'|format(order.total_amount|float) }} with Razorpay</span>
+          </button>
+          <form method="POST" action="{{ url_for('checkout.razorpay_cancel_payment', order_number=order.order_number) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Cancel Payment &amp; Review Later</button>
+          </form>
+        </div>
+
+        <p class="small text-muted text-center mt-3 mb-0">
+          <i class="bi bi-shield-fill-check text-success me-1"></i>Payment confirmation happens only after server-side HMAC-SHA256 &amp; Razorpay API verification.
+        </p>
+
+        {% else %}
+        <!-- Sandbox Test Mode Fallback (used automatically in local QA when Razorpay API keys are not set) -->
+        <form method="POST" action="{{ url_for('checkout.payment_gateway', order_number=order.order_number) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="gateway_method" value="{{ order.payment_method }}">
+
+          <div class="alert alert-info small mb-4">
+            <strong>Sandbox QA Mode Active:</strong> <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> are not set in <code>.env</code>. Add your Razorpay Test Keys to launch the official Razorpay Standard Checkout popup.
+          </div>
+
+          {% if order.payment_method == 'upi' %}
+          <div class="mb-4">
+            <label for="upiInput" class="form-label small fw-semibold">UPI Handle (Sandbox QA)</label>
+            <input id="upiInput" name="upi_id" type="text" class="form-control" placeholder="customer@okhdfcbank" value="customer@nexacartupi" required>
+            <div class="form-text">Sandbox UPI IDs are approved in QA mode unless simulated failure is clicked.</div>
+          </div>
+          {% elif order.payment_method in ('wallet', 'netbanking') %}
+          <div class="alert alert-light border mb-4 small">
+            <div class="fw-bold mb-1"><i class="bi bi-bank me-1 text-primary"></i>{{ order.payment_method|title }} (Sandbox QA)</div>
+            <div>Ready to test simulated {{ order.payment_method }} authorization for {{ currency_symbol }}{{ '%.2f'|format(order.total_amount|float) }}.</div>
+          </div>
+          {% else %}
+          <div class="alert alert-light border small mb-4">
+            <div class="fw-bold mb-1">Sandbox QA Test Cards</div>
+            <div>Success: <code>4242 4242 4242 4242</code> • Decline test: end in <code>0002</code></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="ccNum" class="form-label small fw-semibold">Card Number (QA Simulation)</label>
+            <input id="ccNum" name="card_number" type="text" inputmode="numeric" autocomplete="cc-number" class="form-control" value="4242 4242 4242 4242" required>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <label for="ccExp" class="form-label small fw-semibold">Expiry (MM/YY)</label>
+              <input id="ccExp" name="card_exp" type="text" autocomplete="cc-exp" class="form-control" value="12/28" required>
+            </div>
+            <div class="col-6">
+              <label for="ccCvc" class="form-label small fw-semibold">CVC</label>
+              <input id="ccCvc" name="card_cvc" type="text" inputmode="numeric" autocomplete="cc-csc" class="form-control" value="842" required>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-grid gap-2">
+            <button type="submit" name="simulate_outcome" value="success" class="btn btn-gold btn-lg">
+              Pay {{ currency_symbol }}{{ '%.2f'|format(order.total_amount|float) }} Now (Sandbox QA)
+            </button>
+            <button type="submit" name="simulate_outcome" value="fail" class="btn btn-outline-danger btn-sm">
+              Simulate Declined Payment (Test Failure Flow)
+            </button>
+          </div>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if razorpay_ready and rzp_order %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const payBtn = document.getElementById("rzpPayBtn");
+  const spinner = document.getElementById("rzpBtnSpinner");
+  const label = document.getElementById("rzpBtnLabel");
+  const statusAlert = document.getElementById("rzpStatusAlert");
+  const csrfToken = "{{ csrf_token() }}";
+
+  function setBusy(busy, message) {
+    payBtn.disabled = busy;
+    spinner.classList.toggle("d-none", !busy);
+    if (message) {
+      statusAlert.className = "alert alert-info small mb-3";
+      statusAlert.textContent = message;
+      statusAlert.classList.remove("d-none");
+    }
+  }
+
+  function showError(message) {
+    payBtn.disabled = false;
+    spinner.classList.add("d-none");
+    statusAlert.className = "alert alert-danger small mb-3";
+    statusAlert.textContent = message;
+    statusAlert.classList.remove("d-none");
+  }
+
+  function openRazorpay() {
+    if (typeof Razorpay === "undefined") {
+      showError("Unable to load Razorpay Checkout script. Please check your internet connection and retry.");
+      return;
+    }
+
+    const options = {
+      key: "{{ razorpay_key_id }}",
+      amount: {{ rzp_order.amount }},
+      currency: "{{ rzp_order.currency or currency_code }}",
+      name: "{{ app_name }}",
+      description: "Order {{ order.order_number }}",
+      order_id: "{{ rzp_order.id }}",
+      prefill: {
+        name: {{ order.shipping_full_name|tojson }},
+        email: {{ order.shipping_email|tojson }},
+        contact: {{ (order.shipping_phone or '')|tojson }}
+      },
+      notes: {
+        internal_order: "{{ order.order_number }}"
+      },
+      theme: {
+        color: "#0f172a"
+      },
+      handler: async function (response) {
+        setBusy(true, "Verifying payment signature with server...");
+        try {
+          const res = await fetch("{{ url_for('checkout.razorpay_verify_payment') }}", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({
+              order_number: "{{ order.order_number }}",
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.success && data.redirect_url) {
+            window.location.href = data.redirect_url;
+          } else {
+            showError(data.error || "Payment verification failed. Please retry or contact support.");
+            if (data.redirect_url) {
+              setTimeout(() => { window.location.href = data.redirect_url; }, 1400);
+            }
+          }
+        } catch (err) {
+          showError("Network interruption while verifying payment. Your payment status will also reconcile via webhook.");
+        }
+      },
+      modal: {
+        ondismiss: function () {
+          showError("Payment popup closed before completion. You can click Pay to retry.");
+        }
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on("payment.failed", function (resp) {
+      const desc = (resp && resp.error && resp.error.description) ? resp.error.description : "Payment failed at gateway.";
+      showError(desc);
+    });
+    rzp.open();
+  }
+
+  payBtn.addEventListener("click", openRazorpay);
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}403 Access Denied | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center my-5">
+  <div class="display-1 fw-bold text-danger">403</div>
+  <h1 class="h3 fw-bold mb-3">Access Restricted</h1>
+  <p class="text-muted mb-4">You do not have permission to view this resource.</p>
+  <a href="{{ url_for('main.home') }}" class="btn btn-nexacart">Return Home</a>
+</div>
+{% endblock %}

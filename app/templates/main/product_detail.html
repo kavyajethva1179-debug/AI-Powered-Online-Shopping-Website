@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}{{ product.meta_title or product.name }} | {{ app_name }}{% endblock %}
+{% block meta_description %}{{ product.meta_description or product.short_description }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('main.category_page', slug=product.category.slug) }}">{{ product.category.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4 g-lg-5">
+    <!-- Gallery with Interactive Hover Zoom & Lightbox Modal -->
+    <div class="col-lg-6">
+      <div id="pdZoomStage" class="pd-zoom-stage rounded-4 overflow-hidden mb-3">
+        <img
+          id="mainProductImg"
+          src="{{ product.primary_image }}"
+          alt="{{ product.name }}"
+          fetchpriority="high"
+          decoding="sync"
+          width="800"
+          height="800"
+          onerror="this.onerror=null;this.src='/static/img/products/placeholder.webp';"
+        >
+        {% if product.discount_percent > 0 %}
+        <span class="badge-sale position-absolute top-0 start-0 m-3 fs-6" style="z-index: 2;">Save {{ product.discount_percent }}%</span>
+        {% endif %}
+        <button
+          type="button"
+          id="openZoomDialogBtn"
+          class="btn btn-light btn-sm position-absolute bottom-0 end-0 m-3 shadow-sm"
+          aria-label="Open full-screen zoomed image viewer"
+        >
+          <i class="bi bi-arrows-fullscreen me-1"></i>Zoom
+        </button>
+      </div>
+      {% if product.images|length > 1 %}
+      <div class="d-flex flex-wrap gap-2" role="list" aria-label="Product angle thumbnails">
+        {% for img in product.images %}
+        <button
+          type="button"
+          class="btn p-0 border border-2 rounded-3 overflow-hidden pd-thumb-btn {% if img.image_url == product.primary_image %}active{% endif %}"
+          style="width: 84px; height: 84px;"
+          data-pd-thumb
+          data-src="{{ img.image_url }}"
+          data-alt="{{ img.alt_text or product.name }}"
+          aria-label="View image {{ loop.index }}"
+        >
+          <img src="{{ img.image_url }}" alt="{{ img.alt_text or product.name }}" class="w-100 h-100 object-fit-cover" loading="lazy" decoding="async">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <dialog id="imageZoomDialog" class="pd-zoom-dialog" closedby="any" aria-labelledby="zoomDialogTitle">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom border-secondary-subtle">
+          <span id="zoomDialogTitle" class="small fw-semibold">{{ product.name }}</span>
+          <button type="button" id="closeZoomDialogBtn" class="btn-close btn-close-white" aria-label="Close zoom viewer"></button>
+        </div>
+        <div class="p-3 d-flex justify-content-center align-items-center" style="background: #0b132b; max-height: calc(90vh - 54px);">
+          <img id="zoomDialogImg" src="{{ product.primary_image }}" alt="{{ product.name }}" class="img-fluid rounded-3" style="max-height: 78vh; object-fit: contain;">
+        </div>
+      </dialog>
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-6">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge text-bg-light border text-dark">{{ product.brand or 'NexaCart' }}</span>
+        <span class="small text-muted">SKU: {{ product.sku }}</span>
+      </div>
+      <h1 class="h2 fw-bold mb-2">{{ product.name }}</h1>
+
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="text-warning fw-semibold">
+          <i class="bi bi-star-fill"></i> {{ '%.1f'|format(product.rating_avg|float) }}
+          <a href="#reviewsSection" class="text-muted small text-decoration-underline ms-1">{{ product.review_count }} reviews</a>
+        </div>
+        {% if product.stock_quantity > 10 %}
+        <span class="badge text-bg-success bg-opacity-10 text-success border border-success-subtle">In Stock ({{ product.stock_quantity }} available)</span>
+        {% elif product.stock_quantity > 0 %}
+        <span class="badge text-bg-warning">Low Stock — Only {{ product.stock_quantity }} left</span>
+        {% else %}
+        <span class="badge text-bg-danger">Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <div class="d-flex align-items-baseline gap-3 mb-4 tabular-nums">
+        <span class="display-6 fw-bold">{{ currency_symbol }}{{ '%.2f'|format(product.effective_price) }}</span>
+        {% if product.discount_percent > 0 %}
+        <span class="fs-5 text-muted text-decoration-line-through">{{ currency_symbol }}{{ '%.2f'|format(product.price|float) }}</span>
+        {% endif %}
+      </div>
+
+      <p class="text-secondary mb-4">{{ product.description }}</p>
+
+      {% if product.stock_quantity > 0 %}
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+        <div class="input-group" style="width: 136px;">
+          <button class="btn btn-outline-secondary" type="button" onclick="const i=document.getElementById('detailQty'); if(i.value>1) i.value--;">-</button>
+          <input id="detailQty" type="number" class="form-control text-center" value="1" min="1" max="{{ product.stock_quantity }}" aria-label="Quantity">
+          <button class="btn btn-outline-secondary" type="button" onclick="const i=document.getElementById('detailQty'); if(parseInt(i.value)<{{ product.stock_quantity }}) i.value++;">+</button>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-gold btn-lg flex-grow-1"
+          data-add-to-cart
+          data-product-id="{{ product.id }}"
+          data-qty-selector="#detailQty"
+        >
+          <i class="bi bi-bag-plus me-2"></i>Add to Cart
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-dark btn-lg {% if product.id in wishlist_ids %}active{% endif %}"
+          data-toggle-wishlist
+          data-product-id="{{ product.id }}"
+          aria-label="Toggle wishlist"
+        >
+          <i class="bi {{ 'bi-heart-fill text-danger' if product.id in wishlist_ids else 'bi-heart' }}"></i>
+        </button>
+      </div>
+      {% endif %}
+
+      {% if product.specifications_json %}
+      <div class="bg-white border rounded-4 p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Technical Specifications</h2>
+        <dl class="row mb-0 small">
+          {% for k, v in product.specifications_json.items() %}
+          <dt class="col-5 text-muted py-1 border-bottom">{{ k }}</dt>
+          <dd class="col-7 fw-medium py-1 border-bottom mb-0">{{ v }}</dd>
+          {% endfor %}
+        </dl>
+      </div>
+      {% endif %}
+
+      <div class="small text-muted d-flex flex-wrap gap-4">
+        <span><i class="bi bi-truck text-warning me-1"></i>Free express shipping over {{ currency_symbol }}100</span>
+        <span><i class="bi bi-arrow-counterclockwise text-primary me-1"></i>30-day easy returns</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frequently Bought Together (AI Co-Occurrence) -->
+  {% if bought_together %}
+  <section class="mt-5 pt-4 border-top">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <i class="bi bi-stars text-warning fs-5"></i>
+      <h2 class="h4 fw-bold mb-0">Frequently Bought Together</h2>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for product in bought_together %}
+      <div class="col-6 col-md-4">
+        {% include "partials/_product_card.html" %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Customer Reviews -->
+  <section id="reviewsSection" class="mt-5 pt-4 border-top">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="bg-white border rounded-4 p-4">
+          <h2 class="h5 fw-bold mb-3">Write a Review</h2>
+          {% if current_user.is_authenticated %}
+          <form method="POST" action="{{ url_for('api.submit_review', product_id=product.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label for="revRating" class="form-label small fw-semibold">Rating</label>
+              <select id="revRating" name="rating" class="form-select" required>
+                <option value="5">5 Stars — Exceptional</option>
+                <option value="4">4 Stars — Very Good</option>
+                <option value="3">3 Stars — Average</option>
+                <option value="2">2 Stars — Below Average</option>
+                <option value="1">1 Star — Poor</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="revTitle" class="form-label small fw-semibold">Headline</label>
+              <input id="revTitle" name="title" type="text" class="form-control" minlength="3" maxlength="140" required placeholder="Summarize your experience">
+            </div>
+            <div class="mb-3">
+              <label for="revComment" class="form-label small fw-semibold">Review</label>
+              <textarea id="revComment" name="comment" rows="3" class="form-control" minlength="8" required placeholder="Share build quality, sizing, or performance notes..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-nexacart w-100">Publish Review</button>
+          </form>
+          {% else %}
+          <p class="small text-muted mb-3">Sign in to share your verified review with other shoppers.</p>
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-nexacart btn-sm">Sign In to Review</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <h2 class="h5 fw-bold mb-3">Customer Reviews ({{ reviews|length }})</h2>
+        {% if reviews %}
+        <div class="d-flex flex-column gap-3">
+          {% for rev in reviews %}
+          <div class="bg-white border rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="text-warning small mb-1">
+                  {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                  {% for _ in range(5 - rev.rating) %}<i class="bi bi-star"></i>{% endfor %}
+                </div>
+                <h3 class="h6 fw-bold mb-0">{{ rev.title }}</h3>
+              </div>
+              {% if rev.is_verified_purchase %}
+              <span class="badge text-bg-success bg-opacity-10 text-success"><i class="bi bi-patch-check-fill me-1"></i>Verified Purchase</span>
+              {% endif %}
+            </div>
+            <p class="small text-secondary mb-2">{{ rev.comment }}</p>
+            <div class="text-muted" style="font-size: 0.78rem;">
+              By {{ rev.user.full_name if rev.user else 'Customer' }} • {{ rev.created_at.strftime('%b %d, %Y') if rev.created_at else '' }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white border rounded-4 p-4 text-muted small">No reviews yet. Be the first to review this product!</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  {% if related_products %}
+  <section class="mt-5 pt-4 border-top">
+    <h2 class="h4 fw-bold mb-3">Related Products</h2>
+    <div class="row g-3 g-md-4">
+      {% for product in related_products %}
+      <div class="col-6 col-md-3">
+        {% include "partials/_product_card.html" %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const stage = document.getElementById("pdZoomStage");
+  const mainImg = document.getElementById("mainProductImg");
+  const zoomDialog = document.getElementById("imageZoomDialog");
+  const zoomDialogImg = document.getElementById("zoomDialogImg");
+  const openBtn = document.getElementById("openZoomDialogBtn");
+  const closeBtn = document.getElementById("closeZoomDialogBtn");
+
+  // Thumbnail switching
+  document.querySelectorAll("[data-pd-thumb]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mainImg.src = btn.dataset.src;
+      mainImg.alt = btn.dataset.alt || mainImg.alt;
+      if (zoomDialogImg) zoomDialogImg.src = btn.dataset.src;
+      document.querySelectorAll("[data-pd-thumb]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  // Desktop cursor pan/zoom inside stage
+  if (stage && mainImg) {
+    stage.addEventListener("mousemove", (e) => {
+      if (window.matchMedia("(hover: hover)").matches) {
+        const rect = stage.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        mainImg.style.transformOrigin = `${x}% ${y}%`;
+        stage.classList.add("is-zooming");
+      }
+    });
+    stage.addEventListener("mouseleave", () => {
+      stage.classList.remove("is-zooming");
+      mainImg.style.transformOrigin = "center center";
+    });
+    mainImg.addEventListener("click", () => openBtn?.click());
+  }
+
+  // Native <dialog closedby="any"> lightbox with Safari light-dismiss fallback
+  if (zoomDialog && openBtn) {
+    openBtn.addEventListener("click", () => {
+      if (zoomDialogImg && mainImg) zoomDialogImg.src = mainImg.src;
+      zoomDialog.showModal();
+    });
+    closeBtn?.addEventListener("click", () => zoomDialog.close());
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      zoomDialog.addEventListener("click", (event) => {
+        if (event.target !== zoomDialog) return;
+        const rect = zoomDialog.getBoundingClientRect();
+        const inside = (
+          rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX && event.clientX <= rect.left + rect.width
+        );
+        if (!inside) zoomDialog.close();
+      });
+    }
+  }
+});
+</script>
+{% endblock %}

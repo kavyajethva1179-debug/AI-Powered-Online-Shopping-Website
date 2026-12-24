@@ -1,0 +1,41 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Inventory | Admin{% endblock %}
+{% block header_title %}Inventory & Stock Control{% endblock %}
+
+{% block content %}
+<div class="bg-white border rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>SKU</th><th>Product</th><th>Status</th><th>Stock</th><th>Alert Threshold</th><th>Update</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="small">{{ p.sku }}</td>
+          <td class="small fw-semibold">{{ p.name }}</td>
+          <td>
+            {% if p.stock_quantity == 0 %}
+              <span class="badge text-bg-danger">Out of Stock</span>
+            {% elif p.stock_quantity <= p.low_stock_threshold %}
+              <span class="badge text-bg-warning">Low Stock</span>
+            {% else %}
+              <span class="badge text-bg-success">Healthy</span>
+            {% endif %}
+          </td>
+          <td colspan="3">
+            <form method="POST" class="d-flex align-items-center gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ p.id }}">
+              <input type="number" name="stock_quantity" value="{{ p.stock_quantity }}" min="0" class="form-control form-control-sm" style="width: 90px;" aria-label="Stock quantity">
+              <input type="number" name="low_stock_threshold" value="{{ p.low_stock_threshold }}" min="1" class="form-control form-control-sm" style="width: 90px;" aria-label="Low stock threshold">
+              <button type="submit" class="btn btn-sm btn-dark">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

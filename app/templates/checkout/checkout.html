@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}Secure Checkout | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Secure Checkout</h1>
+      <p class="small text-muted mb-0">Server-verified pricing in INR ({{ currency_code }}) • Encrypted checkout</p>
+    </div>
+    <span class="badge text-bg-{{ 'warning' if payment_mode != 'live' else 'success' }} px-3 py-2">
+      <i class="bi bi-shield-check me-1"></i>{{ 'SANDBOX / TEST MODE' if payment_mode != 'live' else 'LIVE RAZORPAY GATEWAY' }}
+    </span>
+  </div>
+
+  <form method="POST" action="{{ url_for('checkout.checkout') }}" id="checkoutForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <!-- Shipping Address -->
+        <div class="bg-white border rounded-4 p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">1. Shipping Details</h2>
+            {% if addresses %}
+            <select id="savedAddressPicker" class="form-select form-select-sm w-auto" aria-label="Select saved address">
+              <option value="">Choose saved address...</option>
+              {% for addr in addresses %}
+              <option
+                value="{{ addr.id }}"
+                data-name="{{ addr.full_name }}"
+                data-phone="{{ addr.phone }}"
+                data-line1="{{ addr.address_line1 }}"
+                data-line2="{{ addr.address_line2 or '' }}"
+                data-city="{{ addr.city }}"
+                data-state="{{ addr.state }}"
+                data-postal="{{ addr.postal_code }}"
+                data-country="{{ addr.country }}"
+              >{{ addr.label }} — {{ addr.address_line1 }}</option>
+              {% endfor %}
+            </select>
+            {% endif %}
+          </div>
+
+          <fieldset class="row g-3">
+            <legend class="visually-hidden">Shipping address</legend>
+            <div class="col-md-6">
+              <label for="shipName" class="form-label small fw-semibold">Full Name</label>
+              <input id="shipName" name="shipping_full_name" type="text" class="form-control" autocomplete="shipping name" required value="{{ default_addr.full_name if default_addr else current_user.full_name }}">
+            </div>
+            <div class="col-md-6">
+              <label for="shipEmail" class="form-label small fw-semibold">Email for Receipt</label>
+              <input id="shipEmail" name="shipping_email" type="email" class="form-control" autocomplete="shipping email" required value="{{ current_user.email }}">
+            </div>
+            <div class="col-md-6">
+              <label for="shipPhone" class="form-label small fw-semibold">Phone Number</label>
+              <input id="shipPhone" name="shipping_phone" type="tel" class="form-control" autocomplete="shipping tel" required value="{{ default_addr.phone if default_addr else (current_user.phone or '') }}">
+            </div>
+            <div class="col-md-6">
+              <label for="shipCountry" class="form-label small fw-semibold">Country</label>
+              <input id="shipCountry" name="shipping_country" type="text" class="form-control" autocomplete="shipping country-name" required value="{{ default_addr.country if default_addr else 'India' }}">
+            </div>
+            <div class="col-12">
+              <label for="shipLine1" class="form-label small fw-semibold">Street Address</label>
+              <input id="shipLine1" name="shipping_address_line1" type="text" class="form-control" autocomplete="shipping address-line1" required value="{{ default_addr.address_line1 if default_addr else '' }}">
+            </div>
+            <div class="col-12">
+              <label for="shipLine2" class="form-label small fw-semibold">Apartment, Suite, etc. (Optional)</label>
+              <input id="shipLine2" name="shipping_address_line2" type="text" class="form-control" autocomplete="shipping address-line2" value="{{ default_addr.address_line2 if default_addr and default_addr.address_line2 else '' }}">
+            </div>
+            <div class="col-md-5">
+              <label for="shipCity" class="form-label small fw-semibold">City</label>
+              <input id="shipCity" name="shipping_city" type="text" class="form-control" autocomplete="shipping address-level2" required value="{{ default_addr.city if default_addr else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label for="shipState" class="form-label small fw-semibold">State / Province</label>
+              <input id="shipState" name="shipping_state" type="text" class="form-control" autocomplete="shipping address-level1" required value="{{ default_addr.state if default_addr else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label for="shipPostal" class="form-label small fw-semibold">PIN / Postal Code</label>
+              <input id="shipPostal" name="shipping_postal_code" type="text" class="form-control" autocomplete="shipping postal-code" required value="{{ default_addr.postal_code if default_addr else '' }}">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="save_address" id="saveAddressChk">
+                <label class="form-check-label small" for="saveAddressChk">Save this address to my profile</label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Billing Address -->
+        <div class="bg-white border rounded-4 p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">2. Billing Address</h2>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="same_as_shipping" id="sameAsShipping" checked>
+              <label class="form-check-label small fw-semibold" for="sameAsShipping">Same as shipping address</label>
+            </div>
+          </div>
+
+          <fieldset id="billingFields" class="row g-3 d-none">
+            <legend class="visually-hidden">Billing address</legend>
+            <div class="col-md-6">
+              <label for="billName" class="form-label small fw-semibold">Billing Name</label>
+              <input id="billName" name="billing_full_name" type="text" class="form-control" autocomplete="billing name">
+            </div>
+            <div class="col-md-6">
+              <label for="billCountry" class="form-label small fw-semibold">Country</label>
+              <input id="billCountry" name="billing_country" type="text" class="form-control" autocomplete="billing country-name" value="India">
+            </div>
+            <div class="col-12">
+              <label for="billLine1" class="form-label small fw-semibold">Street Address</label>
+              <input id="billLine1" name="billing_address_line1" type="text" class="form-control" autocomplete="billing address-line1">
+            </div>
+            <div class="col-md-5">
+              <label for="billCity" class="form-label small fw-semibold">City</label>
+              <input id="billCity" name="billing_city" type="text" class="form-control" autocomplete="billing address-level2">
+            </div>
+            <div class="col-md-4">
+              <label for="billState" class="form-label small fw-semibold">State</label>
+              <input id="billState" name="billing_state" type="text" class="form-control" autocomplete="billing address-level1">
+            </div>
+            <div class="col-md-3">
+              <label for="billPostal" class="form-label small fw-semibold">PIN / Postal Code</label>
+              <input id="billPostal" name="billing_postal_code" type="text" class="form-control" autocomplete="billing postal-code">
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Secure Payment Method Selection -->
+        <div class="bg-white border rounded-4 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">3. Secure Payment Method</h2>
+            <span class="badge text-bg-light border text-dark"><i class="bi bi-lock-fill text-success me-1"></i>256-bit TLS</span>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="payment_method" value="razorpay" checked>
+              <div class="flex-grow-1">
+                <div class="fw-bold small d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-shield-fill-check me-1 text-primary"></i>Razorpay Secure Checkout (All Methods)</span>
+                  <span class="badge text-bg-primary">Recommended</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.78rem;">UPI (GPay, PhonePe, Paytm, BHIM), Credit/Debit Cards, NetBanking &amp; Wallets in INR.</div>
+              </div>
+            </label>
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="payment_method" value="upi">
+              <div>
+                <div class="fw-bold small"><i class="bi bi-qr-code-scan me-1 text-success"></i>UPI Payment (GPay / PhonePe / BHIM / QR)</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Instant UPI collect or QR verification through Razorpay / Sandbox QA.</div>
+              </div>
+            </label>
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="payment_method" value="card">
+              <div>
+                <div class="fw-bold small"><i class="bi bi-credit-card me-1 text-primary"></i>Credit / Debit Card (Visa, Mastercard, RuPay)</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Processed securely by Razorpay with server-side HMAC signature verification.</div>
+              </div>
+            </label>
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="payment_method" value="netbanking">
+              <div>
+                <div class="fw-bold small"><i class="bi bi-bank me-1 text-info"></i>Net Banking</div>
+                <div class="text-muted" style="font-size: 0.78rem;">All major Indian banks supported via Razorpay gateway.</div>
+              </div>
+            </label>
+            <label class="border rounded-3 p-3 d-flex align-items-center gap-3 cursor-pointer">
+              <input class="form-check-input mt-0" type="radio" name="payment_method" value="cod">
+              <div>
+                <div class="fw-bold small"><i class="bi bi-cash-coin me-1 text-dark"></i>Cash on Delivery (COD)</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Pay in cash or UPI upon delivery at your doorstep.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="mt-3">
+            <label for="orderNotes" class="form-label small fw-semibold">Delivery Instructions (Optional)</label>
+            <textarea id="orderNotes" name="customer_notes" rows="2" class="form-control" placeholder="Gate code, concierge instructions..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="col-lg-5">
+        <div class="bg-white border rounded-4 p-4 sticky-lg-top" style="top: 84px;">
+          <h2 class="h5 fw-bold mb-3">Order Summary ({{ summary['item_count'] }} items)</h2>
+          <div class="d-flex flex-column gap-3 mb-3" style="max-height: 280px; overflow-y: auto;">
+            {% for item in summary['items'] %}
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ item.image }}" alt="{{ item.name }}" width="56" height="56" class="rounded-3 object-fit-cover">
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold small text-truncate">{{ item.name }}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Qty: {{ item.quantity }} × {{ currency_symbol }}{{ '%.2f'|format(item.unit_price) }}</div>
+              </div>
+              <div class="fw-bold small tabular-nums">{{ currency_symbol }}{{ '%.2f'|format(item.line_total) }}</div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <hr>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span class="tabular-nums">{{ currency_symbol }}{{ '%.2f'|format(summary['subtotal']) }}</span>
+          </div>
+          {% if summary['discount'] > 0 %}
+          <div class="d-flex justify-content-between small mb-2 text-success">
+            <span>Discount ({{ summary['coupon_code'] }})</span>
+            <span class="tabular-nums">-{{ currency_symbol }}{{ '%.2f'|format(summary['discount']) }}</span>
+          </div>
+          {% endif %}
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Shipping</span>
+            <span class="tabular-nums">{{ 'FREE' if summary['shipping'] == 0 else '%s%.2f'|format(currency_symbol, summary['shipping']) }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3">
+            <span class="text-muted">Tax (8%)</span>
+            <span class="tabular-nums">{{ currency_symbol }}{{ '%.2f'|format(summary['tax']) }}</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="fw-bold">Order Total ({{ currency_code }})</span>
+            <span class="h4 fw-bold mb-0 tabular-nums">{{ currency_symbol }}{{ '%.2f'|format(summary['total']) }}</span>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-lg w-100">
+            Proceed to Payment — {{ currency_symbol }}{{ '%.2f'|format(summary['total']) }}
+          </button>
+          <p class="small text-muted text-center mt-2 mb-0"><i class="bi bi-lock-fill me-1"></i>Raw card numbers, CVVs &amp; UPI PINs are never stored by NexaCart.</p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const sameChk = document.getElementById("sameAsShipping");
+  const billingFields = document.getElementById("billingFields");
+  const billInputs = billingFields.querySelectorAll("input");
+
+  const syncBilling = () => {
+    const same = sameChk.checked;
+    billingFields.classList.toggle("d-none", same);
+    billInputs.forEach((inp) => {
+      inp.required = !same;
+      inp.disabled = same;
+    });
+  };
+  sameChk.addEventListener("change", syncBilling);
+  syncBilling();
+
+  const picker = document.getElementById("savedAddressPicker");
+  if (picker) {
+    picker.addEventListener("change", () => {
+      const opt = picker.selectedOptions[0];
+      if (!opt || !opt.value) return;
+      document.getElementById("shipName").value = opt.dataset.name || "";
+      document.getElementById("shipPhone").value = opt.dataset.phone || "";
+      document.getElementById("shipLine1").value = opt.dataset.line1 || "";
+      document.getElementById("shipLine2").value = opt.dataset.line2 || "";
+      document.getElementById("shipCity").value = opt.dataset.city || "";
+      document.getElementById("shipState").value = opt.dataset.state || "";
+      document.getElementById("shipPostal").value = opt.dataset.postal || "";
+      document.getElementById("shipCountry").value = opt.dataset.country || "India";
+    });
+  }
+});
+</script>
+{% endblock %}

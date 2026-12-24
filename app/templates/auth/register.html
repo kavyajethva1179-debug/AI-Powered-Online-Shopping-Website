@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Create Account | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm">
+        <h1 class="h3 fw-bold mb-1">Create Account</h1>
+        <p class="text-muted small mb-4">Join NexaCart for faster checkout, order tracking, and exclusive drops.</p>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-3">
+            <label for="regName" class="form-label small fw-semibold">Full Name</label>
+            <input id="regName" name="full_name" type="text" class="form-control" autocomplete="name" required minlength="2" value="{{ full_name or '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="regEmail" class="form-label small fw-semibold">Email Address</label>
+            <input id="regEmail" name="email" type="email" class="form-control" autocomplete="username" autocorrect="off" autocapitalize="none" required value="{{ email or '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="regPhone" class="form-label small fw-semibold">Phone Number (Optional)</label>
+            <input id="regPhone" name="phone" type="tel" class="form-control" autocomplete="tel" value="{{ phone or '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="regPassword" class="form-label small fw-semibold">Password</label>
+            <div class="small text-muted mb-1">Minimum 6 characters.</div>
+            <div class="input-group">
+              <input id="regPassword" name="password" type="password" class="form-control" autocomplete="new-password" minlength="6" required>
+              <button type="button" class="btn btn-outline-secondary" data-password-toggle="regPassword" aria-pressed="false" aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="regConfirm" class="form-label small fw-semibold">Confirm Password</label>
+            <input id="regConfirm" name="confirm_password" type="password" class="form-control" autocomplete="new-password" minlength="6" required>
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-lg w-100 mb-3">Create Account</button>
+        </form>
+
+        <p class="text-center small text-muted mb-0">
+          Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

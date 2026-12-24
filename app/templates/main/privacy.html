@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 820px;">
+  <h1 class="h2 fw-bold mb-3">Privacy Policy</h1>
+  <p class="text-muted small mb-4">Last updated: December 2026</p>
+  <div class="bg-white border rounded-4 p-4 p-md-5">
+    <h2 class="h5 fw-bold">1. Information We Collect</h2>
+    <p class="text-secondary">We collect account details (name, email, phone), shipping/billing addresses, and order history strictly to fulfill your purchases and provide customer support.</p>
+    <h2 class="h5 fw-bold mt-4">2. Payment & Credential Security</h2>
+    <p class="text-secondary">Passwords are protected using salted PBKDF2-SHA256 cryptographic hashing. NexaCart never stores raw credit card numbers, CVV codes, or expiration dates; all online transactions use tokenized gateway references.</p>
+    <h2 class="h5 fw-bold mt-4">3. Cookies & Session Management</h2>
+    <p class="text-secondary">We use HTTP-only session cookies for cart persistence, CSRF protection, and authenticated sign-in states.</p>
+  </div>
+</div>
+{% endblock %}

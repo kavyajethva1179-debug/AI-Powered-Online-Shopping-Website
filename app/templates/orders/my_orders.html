@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Orders | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">My Orders</h1>
+      <p class="text-muted small mb-0">Track deliveries, download receipts, or manage returns.</p>
+    </div>
+    <a href="{{ url_for('orders.track_order') }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-truck me-1"></i>Track by Code</a>
+  </div>
+
+  {% if orders %}
+  <div class="d-flex flex-column gap-3">
+    {% for order in orders %}
+    <div class="bg-white border rounded-4 p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom mb-3">
+        <div>
+          <span class="fw-bold">{{ order.order_number }}</span>
+          <span class="text-muted small ms-2">Placed {{ order.created_at.strftime('%b %d, %Y') if order.created_at else '' }}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge text-bg-{{ 'success' if order.status == 'delivered' else ('danger' if order.status == 'cancelled' else ('warning' if order.status == 'shipped' else 'primary')) }}">
+            {{ order.status.replace('_', ' ')|title }}
+          </span>
+          <span class="badge text-bg-light border text-dark">Payment: {{ order.payment_status|title }}</span>
+        </div>
+      </div>
+
+      <div class="row align-items-center g-3">
+        <div class="col-md-8">
+          <div class="d-flex flex-wrap gap-3">
+            {% for item in order.items[:3] %}
+            <div class="d-flex align-items-center gap-2">
+              <img src="{{ item.product_image or '/static/img/products/placeholder.png' }}" alt="{{ item.product_name }}" width="48" height="48" class="rounded-3 object-fit-cover">
+              <div class="small">
+                <div class="fw-semibold">{{ item.product_name }}</div>
+                <div class="text-muted">Qty: {{ item.quantity }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <div class="h5 fw-bold tabular-nums mb-2">{{ currency_symbol }}{{ '%.2f'|format(order.total_amount|float) }}</div>
+          <a href="{{ url_for('orders.order_detail', order_number=order.order_number) }}" class="btn btn-nexacart btn-sm">Order Details</a>
+          <a href="{{ url_for('orders.track_order', code=order.order_number) }}" class="btn btn-outline-dark btn-sm">Track</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white border rounded-4 p-5 text-center">
+    <i class="bi bi-box-seam fs-1 text-muted mb-3 d-block"></i>
+    <h2 class="h5 fw-bold">No orders yet</h2>
+    <p class="text-muted small mb-3">When you place an order, it will appear here with live tracking.</p>
+    <a href="{{ url_for('main.shop') }}" class="btn btn-nexacart">Browse Shop</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

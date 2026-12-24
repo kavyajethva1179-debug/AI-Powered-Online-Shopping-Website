@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}FAQ | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 840px;">
+  <h1 class="h2 fw-bold mb-2">Frequently Asked Questions</h1>
+  <p class="text-muted mb-4">Quick answers about ordering, shipping, payments, and returns.</p>
+
+  <div class="accordion shadow-sm" id="faqAccordion">
+    {% set faqs = [
+      ("How much is shipping and how fast do orders arrive?", "Orders over ₹100 qualify for FREE Express Shipping. Orders under ₹100 ship for a flat ₹12 fee. Most deliveries arrive within 3–5 business days."),
+      ("Which payment methods are accepted?", "We support Credit/Debit Cards, UPI, Digital Wallets (via our encrypted Sandbox Gateway), and Cash on Delivery (COD). We never store raw card numbers or CVV codes."),
+      ("How do I track my order?", "Visit the Track Order page in the top navigation and enter your Order Number (e.g., NV-2026-10042) or Tracking Number to view live status events."),
+      ("What is your return & refund policy?", "Delivered items can be returned within 30 days directly from your My Orders page. Once approved, refunds are processed back to your original payment method."),
+      ("Can I use promo codes?", "Yes! Try WELCOME10 for 10% off orders ₹25+ or SAVE20 for 20% off orders ₹150+ inside the Shopping Cart page.")
+    ] %}
+    {% for q, a in faqs %}
+    <div class="accordion-item">
+      <h2 class="accordion-header">
+        <button class="accordion-button {% if not loop.first %}collapsed{% endif %} fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+          {{ q }}
+        </button>
+      </h2>
+      <div id="faq{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+        <div class="accordion-body text-secondary">{{ a }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

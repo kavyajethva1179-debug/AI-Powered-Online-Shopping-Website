@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Payment History | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Payment History</h1>
+      <p class="text-muted small mb-0">View all your transactions, gateway references, and refund updates.</p>
+    </div>
+    <a href="{{ url_for('orders.my_orders') }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-box-seam me-1"></i>My Orders</a>
+  </div>
+
+  {% if payments %}
+  <div class="bg-white border rounded-4 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Transaction / Gateway ID</th>
+            <th>Order #</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Refund Status</th>
+            <th>Date</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pay in payments %}
+          <tr>
+            <td>
+              <div class="small fw-semibold">{{ pay.transaction_id }}</div>
+              {% if pay.gateway_payment_id %}
+              <div class="text-muted" style="font-size: 0.75rem;">Pay ID: {{ pay.gateway_payment_id }}</div>
+              {% endif %}
+            </td>
+            <td class="small fw-semibold">
+              <a href="{{ url_for('orders.order_detail', order_number=pay.order.order_number) }}" class="text-decoration-none">{{ pay.order.order_number }}</a>
+            </td>
+            <td class="small">
+              {{ pay.payment_method|upper }}
+              {% if pay.card_last4 %}<span class="text-muted">({{ pay.card_brand }} •••• {{ pay.card_last4 }})</span>{% endif %}
+            </td>
+            <td class="fw-bold small tabular-nums">{{ currency_symbol }}{{ '%.2f'|format(pay.amount|float) }}</td>
+            <td>
+              <span class="badge text-bg-{{ 'success' if pay.status in ('paid', 'captured', 'succeeded') else ('danger' if pay.status == 'failed' else ('info' if pay.status == 'refunded' else 'warning')) }}">
+                {{ pay.status|replace('_', ' ')|title }}
+              </span>
+            </td>
+            <td class="small">
+              {% if pay.refund_id %}
+              <span class="text-info fw-semibold">Refunded</span>
+              <div class="text-muted" style="font-size: 0.75rem;">{{ pay.refund_id }}</div>
+              {% elif pay.order.refund_status and pay.order.refund_status != 'none' %}
+              <span class="text-muted">{{ pay.order.refund_status|replace('_', ' ')|title }}</span>
+              {% else %}
+              <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ pay.created_at.strftime('%b %d, %Y') if pay.created_at else '-' }}</td>
+            <td class="text-end">
+              {% if pay.status in ('pending', 'failed', 'cancelled') and pay.payment_method != 'cod' and pay.order.status != 'cancelled' %}
+              <a href="{{ url_for('checkout.payment_gateway', order_number=pay.order.order_number) }}" class="btn btn-sm btn-gold">Retry Payment</a>
+              {% else %}
+              <a href="{{ url_for('orders.order_detail', order_number=pay.order.order_number) }}" class="btn btn-sm btn-outline-dark">Order Details</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-white border rounded-4 p-5 text-center">
+    <i class="bi bi-credit-card fs-1 text-muted mb-3 d-block"></i>
+    <h2 class="h5 fw-bold">No payment transactions yet</h2>
+    <p class="text-muted small mb-3">Once you place an order, your receipts and payment statuses will appear here.</p>
+    <a href="{{ url_for('main.shop') }}" class="btn btn-nexacart">Explore Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

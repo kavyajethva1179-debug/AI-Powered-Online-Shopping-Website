@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}My Profile | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-0">Account Dashboard</h1>
+      <p class="text-muted small mb-0">Welcome, {{ current_user.full_name }} ({{ current_user.role|upper }})</p>
+    </div>
+    <a href="{{ url_for('orders.my_orders') }}" class="btn btn-nexacart btn-sm"><i class="bi bi-box-seam me-1"></i>View My Orders</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Profile & Password -->
+    <div class="col-lg-6">
+      <div class="bg-white border rounded-4 p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Personal Information</h2>
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_profile">
+          <div class="mb-3">
+            <label for="profName" class="form-label small fw-semibold">Full Name</label>
+            <input id="profName" name="full_name" type="text" class="form-control" autocomplete="name" required value="{{ current_user.full_name }}">
+          </div>
+          <div class="mb-3">
+            <label for="profEmail" class="form-label small fw-semibold">Email Address</label>
+            <input id="profEmail" type="email" class="form-control bg-light" value="{{ current_user.email }}" disabled>
+          </div>
+          <div class="mb-3">
+            <label for="profPhone" class="form-label small fw-semibold">Phone</label>
+            <input id="profPhone" name="phone" type="tel" class="form-control" autocomplete="tel" value="{{ current_user.phone or '' }}">
+          </div>
+          <button type="submit" class="btn btn-nexacart">Save Profile</button>
+        </form>
+      </div>
+
+      <div class="bg-white border rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Change Password</h2>
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="change_password">
+          <div class="mb-3">
+            <label for="curPw" class="form-label small fw-semibold">Current Password</label>
+            <input id="curPw" name="current_password" type="password" class="form-control" autocomplete="current-password" required>
+          </div>
+          <div class="mb-3">
+            <label for="newPw" class="form-label small fw-semibold">New Password</label>
+            <input id="newPw" name="new_password" type="password" class="form-control" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="mb-3">
+            <label for="confPw" class="form-label small fw-semibold">Confirm New Password</label>
+            <input id="confPw" name="confirm_password" type="password" class="form-control" autocomplete="new-password" minlength="8" required>
+          </div>
+          <button type="submit" class="btn btn-outline-dark">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Addresses & Notifications -->
+    <div class="col-lg-6">
+      <div class="bg-white border rounded-4 p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Saved Addresses</h2>
+        {% if addresses %}
+        <div class="d-flex flex-column gap-2 mb-4">
+          {% for addr in addresses %}
+          <div class="border rounded-3 p-3 d-flex justify-content-between align-items-start gap-2">
+            <div class="small">
+              <div class="fw-bold">
+                {{ addr.label }}
+                {% if addr.is_default_shipping %}<span class="badge text-bg-warning ms-1">Default</span>{% endif %}
+              </div>
+              <div>{{ addr.full_name }} • {{ addr.phone }}</div>
+              <div class="text-muted">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}, {{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}</div>
+            </div>
+            <form method="POST" action="{{ url_for('auth.profile') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="delete_address">
+              <input type="hidden" name="address_id" value="{{ addr.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete address"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <h3 class="h6 fw-bold mb-2">Add New Address</h3>
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="add_address">
+          <div class="row g-2">
+            <div class="col-md-4"><input name="label" class="form-control form-control-sm" placeholder="Label (Home/Work)" required></div>
+            <div class="col-md-4"><input name="addr_full_name" class="form-control form-control-sm" placeholder="Recipient Name" autocomplete="name" required></div>
+            <div class="col-md-4"><input name="addr_phone" class="form-control form-control-sm" placeholder="Phone" autocomplete="tel" required></div>
+            <div class="col-12"><input name="address_line1" class="form-control form-control-sm" placeholder="Street Address" autocomplete="address-line1" required></div>
+            <div class="col-md-5"><input name="city" class="form-control form-control-sm" placeholder="City" autocomplete="address-level2" required></div>
+            <div class="col-md-4"><input name="state" class="form-control form-control-sm" placeholder="State" autocomplete="address-level1" required></div>
+            <div class="col-md-3"><input name="postal_code" class="form-control form-control-sm" placeholder="Postal Code" autocomplete="postal-code" required></div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_default" id="chkDefaultAddr">
+                <label class="form-check-label small" for="chkDefaultAddr">Set as default shipping address</label>
+              </div>
+            </div>
+            <div class="col-12"><button type="submit" class="btn btn-gold btn-sm">Add Address</button></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white border rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Recent Notifications</h2>
+        {% if notifications %}
+        <div class="list-group list-group-flush">
+          {% for n in notifications %}
+          <div class="list-group-item px-0">
+            <div class="fw-semibold small">{{ n.title }}</div>
+            <div class="text-muted small text-truncate">{{ n.message }}</div>
+            <div class="text-secondary" style="font-size: 0.72rem;">{{ n.created_at.strftime('%b %d, %Y %H:%M') if n.created_at else '' }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

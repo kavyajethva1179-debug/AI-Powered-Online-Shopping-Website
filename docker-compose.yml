@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nexacart_ecommerce
+      MYSQL_USER: nexacart_user
+      MYSQL_PASSWORD: nexacart_secure_pass
+      MYSQL_ROOT_PASSWORD: root_secure_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLASK_ENV: production
+      FLASK_DEBUG: "0"
+      SECRET_KEY: change-me-in-production-to-a-long-random-string
+      DATABASE_URL: mysql+pymysql://nexacart_user:nexacart_secure_pass@db:3306/nexacart_ecommerce?charset=utf8mb4
+      USE_SQLITE_FALLBACK: "0"
+      SESSION_COOKIE_SECURE: "0"
+    ports:
+      - "8000:8000"
+
+volumes:
+  mysql_data:

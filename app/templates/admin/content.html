@@ -1,0 +1,26 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Site Content | Admin{% endblock %}
+{% block header_title %}Manage Storefront Content{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column gap-3" style="max-width: 820px;">
+  {% for sc in contents %}
+  <div class="bg-white border rounded-4 p-4">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="content_key" value="{{ sc.content_key }}">
+      <div class="small text-uppercase fw-bold text-warning mb-2">{{ sc.content_key.replace('_', ' ') }}</div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Headline / Title</label>
+        <input name="title" type="text" class="form-control" value="{{ sc.title }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Body Copy</label>
+        <textarea name="body" rows="3" class="form-control" required>{{ sc.body }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-dark btn-sm">Publish Changes</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

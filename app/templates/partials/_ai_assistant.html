@@ -1,0 +1,54 @@
+<!-- WhatsApp Quick Link -->
+<a
+  href="https://wa.me/{{ whatsapp_number }}?text=Hello%20NexaCart%20Support%2C%20I%20have%20a%20question%20about%20my%20order."
+  target="_blank"
+  rel="noopener"
+  class="whatsapp-fab"
+  aria-label="Chat on WhatsApp"
+  title="WhatsApp Support"
+>
+  <i class="bi bi-whatsapp"></i>
+</a>
+
+<!-- AI Shopping Assistant Launcher -->
+<button
+  id="aiLauncherBtn"
+  type="button"
+  class="ai-launcher-btn"
+  aria-expanded="false"
+  aria-controls="aiChatPanel"
+>
+  <i class="bi bi-stars text-warning"></i>
+  <span>AI Concierge</span>
+</button>
+
+<!-- AI Shopping Assistant Chat Drawer -->
+<section id="aiChatPanel" class="ai-chat-panel" aria-label="AI Shopping Assistant">
+  <div class="bg-dark text-white px-3 py-3 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-stars text-warning fs-5"></i>
+      <div>
+        <div class="fw-bold small">NexaCart AI Concierge</div>
+        <div class="text-secondary" style="font-size: 0.72rem;">Smart Search & Shopping Help</div>
+      </div>
+    </div>
+    <button id="aiCloseBtn" type="button" class="btn-close btn-close-white btn-sm" aria-label="Close assistant"></button>
+  </div>
+
+  <div id="aiChatMessages" class="ai-chat-messages">
+    <div class="ai-msg bot">
+      Hello! I can recommend products by budget, find gift ideas, or share active promo codes. Try one below:
+    </div>
+    <div class="d-flex flex-wrap gap-1">
+      <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-ai-prompt="wireless headphones under ₹260">Headphones under ₹260</button>
+      <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-ai-prompt="active promo codes">Promo codes</button>
+      <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" data-ai-prompt="home office upgrades">Home office</button>
+    </div>
+  </div>
+
+  <form id="aiChatForm" class="p-2 border-top bg-white d-flex gap-2">
+    <label for="aiChatInput" class="visually-hidden">Ask AI Shopping Assistant</label>
+    <input id="aiChatInput" type="text" class="form-control form-control-sm" placeholder="Ask about products, prices, shipping..." autocomplete="off">
+    <button type="submit" class="btn btn-gold btn-sm px-3" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
+  </form>
+</section>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Contact & Support | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5">
+    <div class="col-lg-5">
+      <span class="badge text-bg-warning mb-2">Customer Care</span>
+      <h1 class="h2 fw-bold mb-3">We're Here to Help</h1>
+      <p class="text-muted mb-4">Have a question about an order, product specifications, or corporate gifting? Send us a message or connect instantly via WhatsApp or our AI Concierge.</p>
+
+      <div class="bg-white border rounded-4 p-4 mb-3">
+        <div class="d-flex gap-3 mb-3">
+          <i class="bi bi-geo-alt-fill text-warning fs-4"></i>
+          <div>
+            <div class="fw-bold">Flagship Studio & Fulfillment</div>
+            <div class="small text-muted">400 Market Street, Suite 1200, San Francisco, CA 94105</div>
+          </div>
+        </div>
+        <div class="d-flex gap-3 mb-3">
+          <i class="bi bi-envelope-fill text-warning fs-4"></i>
+          <div>
+            <div class="fw-bold">Email Support</div>
+            <div class="small text-muted">support@nexacart.com (24h response)</div>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <i class="bi bi-whatsapp text-success fs-4"></i>
+          <div>
+            <div class="fw-bold">WhatsApp Concierge</div>
+            <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener" class="small text-success fw-semibold">Start WhatsApp Chat <i class="bi bi-box-arrow-up-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      {% if google_maps_api_key %}
+      <div class="rounded-4 overflow-hidden border">
+        <iframe title="NexaCart Flagship Location" width="100%" height="220" style="border:0;" loading="lazy" allowfullscreen src="https://www.google.com/maps/embed/v1/place?key={{ google_maps_api_key }}&q=400+Market+Street+San+Francisco+CA"></iframe>
+      </div>
+      {% else %}
+      <div class="bg-dark text-white rounded-4 p-4">
+        <div class="small text-warning fw-semibold mb-1"><i class="bi bi-map me-1"></i>San Francisco Studio</div>
+        <div class="small text-secondary">Mon–Fri: 9:00 AM – 6:00 PM PST • Sat: 10:00 AM – 4:00 PM PST</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-7">
+      <div class="bg-white border rounded-4 p-4 p-md-5 shadow-sm">
+        <h2 class="h4 fw-bold mb-4">Send a Message</h2>
+        <form method="POST" action="{{ url_for('main.contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="cName" class="form-label small fw-semibold">Full Name</label>
+              <input id="cName" name="name" type="text" class="form-control" autocomplete="name" required value="{{ current_user.full_name if current_user.is_authenticated else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label for="cEmail" class="form-label small fw-semibold">Email Address</label>
+              <input id="cEmail" name="email" type="email" class="form-control" autocomplete="email" required value="{{ current_user.email if current_user.is_authenticated else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label for="cPhone" class="form-label small fw-semibold">Phone (Optional)</label>
+              <input id="cPhone" name="phone" type="tel" class="form-control" autocomplete="tel">
+            </div>
+            <div class="col-md-6">
+              <label for="cSubject" class="form-label small fw-semibold">Subject</label>
+              <input id="cSubject" name="subject" type="text" class="form-control" required placeholder="Order inquiry, sizing, warranty...">
+            </div>
+            <div class="col-12">
+              <label for="cMessage" class="form-label small fw-semibold">Message</label>
+              <textarea id="cMessage" name="message" rows="5" class="form-control" minlength="10" required placeholder="How can our team assist you?"></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-nexacart btn-lg w-100">Send Support Message</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

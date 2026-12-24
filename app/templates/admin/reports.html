@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Sales Reports | Admin{% endblock %}
+{% block header_title %}Sales & Performance Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="small text-muted">Net Gross Merchandise Volume</div>
+    <div class="h3 fw-bold mb-0">{{ currency_symbol }}{{ '%.2f'|format(gross_sales) }} <span class="fs-6 text-muted fw-normal">(Avg Order: {{ currency_symbol }}{{ '%.2f'|format(avg_order) }})</span></div>
+  </div>
+  <a href="{{ url_for('admin.export_sales_csv') }}" class="btn btn-dark"><i class="bi bi-download me-2"></i>Export CSV Report</a>
+</div>
+
+<div class="bg-white border rounded-4 p-4 mb-4">
+  <h2 class="h6 fw-bold mb-3">Top Performing Products</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Product</th><th>SKU</th><th>Units Sold</th><th>Stock</th><th>Rating</th></tr></thead>
+      <tbody>
+        {% for p in top_products %}
+        <tr>
+          <td class="small fw-semibold">{{ p.name }}</td>
+          <td class="small text-muted">{{ p.sku }}</td>
+          <td class="small fw-bold">{{ p.sales_count }}</td>
+          <td class="small">{{ p.stock_quantity }}</td>
+          <td class="small text-warning">{{ '%.1f'|format(p.rating_avg|float) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

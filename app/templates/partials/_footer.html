@@ -1,0 +1,60 @@
+<footer class="site-footer pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-4">
+        <a class="brand-wordmark text-white mb-3" href="{{ url_for('main.home') }}">
+          <span class="brand-dot"></span>NexaCart
+        </a>
+        <p class="small text-secondary mb-3">
+          Architectural tech, modern apparel, and curated homeware engineered for everyday precision. Built with secure MySQL & Flask infrastructure.
+        </p>
+        <div class="d-flex gap-3">
+          <a href="{{ url_for('main.contact') }}" aria-label="Email Support"><i class="bi bi-envelope fs-5"></i></a>
+          <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener" aria-label="WhatsApp Support"><i class="bi bi-whatsapp fs-5"></i></a>
+          <a href="{{ url_for('orders.track_order') }}" aria-label="Order Tracking"><i class="bi bi-truck fs-5"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-bold mb-3">Shop</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('main.shop') }}">All Products</a></li>
+          {% for cat in nav_categories[:4] %}
+          <li><a href="{{ url_for('main.category_page', slug=cat.slug) }}">{{ cat.name }}</a></li>
+          {% endfor %}
+          <li><a href="{{ url_for('main.shop', on_sale=1) }}">Sale & Offers</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-bold mb-3">Customer Care</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('orders.track_order') }}">Track Your Order</a></li>
+          <li><a href="{{ url_for('auth.profile') }}">My Account & Addresses</a></li>
+          <li><a href="{{ url_for('orders.my_orders') }}">Order History & Returns</a></li>
+          <li><a href="{{ url_for('main.faq') }}">Frequently Asked Questions</a></li>
+          <li><a href="{{ url_for('main.contact') }}">Contact Support</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h6 class="text-white fw-bold mb-3">Policies & Admin</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('main.about') }}">About NexaCart</a></li>
+          <li><a href="{{ url_for('main.privacy') }}">Privacy Policy</a></li>
+          <li><a href="{{ url_for('main.terms') }}">Terms & Conditions</a></li>
+          <li><a href="{{ url_for('main.returns_policy') }}">Return & Refund Policy</a></li>
+          <li><a href="{{ url_for('admin.login') }}" class="text-warning"><i class="bi bi-shield-lock me-1"></i>Admin Portal</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary">
+      <div>&copy; 2026 NexaCart. All rights reserved.</div>
+      <div class="d-flex align-items-center gap-3">
+        <span><i class="bi bi-shield-check text-success me-1"></i>256-Bit Encrypted Checkout</span>
+        <span><i class="bi bi-credit-card me-1"></i>Sandbox Payment Gateway</span>
+      </div>
+    </div>
+  </div>
+</footer>

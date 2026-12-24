@@ -1,0 +1,36 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Orders | Admin{% endblock %}
+{% block header_title %}Order Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for st in ['', 'pending', 'processing', 'shipped', 'delivered', 'cancelled', 'return_requested'] %}
+  <a href="{{ url_for('admin.orders', status=st) }}" class="btn btn-sm {{ 'btn-dark' if status_filter == st else 'btn-outline-dark' }}">
+    {{ st.replace('_', ' ')|title if st else 'All Orders' }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="bg-white border rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Order #</th><th>Customer</th><th>Status</th><th>Payment</th><th>Return / Refund</th><th class="text-end">Total</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="fw-bold small">{{ o.order_number }}</td>
+          <td class="small">{{ o.shipping_full_name }}<div class="text-muted" style="font-size: 0.74rem;">{{ o.shipping_email }}</div></td>
+          <td><span class="badge text-bg-dark">{{ o.status.replace('_', ' ')|title }}</span></td>
+          <td class="small">{{ o.payment_status|title }} ({{ o.payment_method|upper }})</td>
+          <td class="small">{{ o.return_status|title }} / {{ o.refund_status|title }}</td>
+          <td class="text-end fw-bold small">{{ currency_symbol }}{{ '%.2f'|format(o.total_amount|float) }}</td>
+          <td class="text-end"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

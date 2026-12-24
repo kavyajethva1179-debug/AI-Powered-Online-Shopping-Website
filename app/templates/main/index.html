@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — Objects Engineered for Modern Living{% endblock %}
+
+{% block content %}
+<section class="container pt-3 pb-4">
+  <div class="hero-section shadow-sm fade-up">
+    <picture>
+      <source srcset="{{ url_for('static', filename='img/hero-banner.webp') }}" type="image/webp">
+      <img
+        src="{{ url_for('static', filename='img/hero-banner.png') }}"
+        alt="Curated wireless headphones, smartwatch, ceramic espresso cup, and leather carry"
+        class="hero-bg-img"
+        fetchpriority="high"
+        decoding="sync"
+        width="1344"
+        height="756"
+      >
+    </picture>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow mb-3"><i class="bi bi-lightning-charge-fill"></i> Fall / Winter Collection 2026</span>
+      <h1 class="display-5 fw-bold mb-3">
+        {{ site_contents['hero_banner'].title if 'hero_banner' in site_contents else 'Objects Engineered for Modern Living.' }}
+      </h1>
+      <p class="lead text-light opacity-75 mb-4">
+        {{ site_contents['hero_banner'].body if 'hero_banner' in site_contents else 'Discover studio-grade acoustics, architectural homeware, and precision everyday carry crafted to endure.' }}
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('main.shop') }}" class="btn btn-gold btn-lg">
+          Explore Collection <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        <a href="{{ url_for('main.shop', on_sale=1) }}" class="btn btn-outline-light btn-lg">
+          View Limited Offers
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Pillars -->
+<section class="container py-3">
+  <div class="row g-3">
+    <div class="col-6 col-lg-3">
+      <div class="bg-white border rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+        <i class="bi bi-truck fs-3 text-warning"></i>
+        <div>
+          <div class="fw-bold small">Free Express Shipping</div>
+          <div class="text-muted" style="font-size: 0.78rem;">On all orders over {{ currency_symbol }}100</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bg-white border rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+        <i class="bi bi-shield-check fs-3 text-success"></i>
+        <div>
+          <div class="fw-bold small">Verified Checkout</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Card, UPI, Wallet & COD</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bg-white border rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+        <i class="bi bi-arrow-repeat fs-3 text-primary"></i>
+        <div>
+          <div class="fw-bold small">30-Day Hassle-Free Returns</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Instant refund tracking</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="bg-white border rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+        <i class="bi bi-stars fs-3 text-warning"></i>
+        <div>
+          <div class="fw-bold small">AI Shopping Concierge</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Smart search & pairing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="container py-4">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+      <h2 class="h4 fw-bold mb-1">Shop by Department</h2>
+      <p class="text-muted small mb-0">Curated essentials across four signature disciplines.</p>
+    </div>
+    <a href="{{ url_for('main.shop') }}" class="text-decoration-none fw-semibold small">View all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-3">
+    {% for cat in featured_categories %}
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="{{ url_for('main.category_page', slug=cat.slug) }}" class="category-card">
+        <img
+          src="{{ cat.image_url }}"
+          alt="{{ cat.name }}"
+          width="900"
+          height="560"
+          loading="lazy"
+          decoding="async"
+          onerror="this.onerror=null;this.src='/static/img/products/placeholder.webp';"
+        >
+        <div class="category-card-overlay">
+          <span class="category-card-title">{{ cat.name }}</span>
+          <span class="category-card-cta">Explore <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="container py-4">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+      <span class="badge text-bg-warning mb-1">Editor's Selection</span>
+      <h2 class="h4 fw-bold mb-0">Featured Products</h2>
+    </div>
+    <a href="{{ url_for('main.shop', sort='popular') }}" class="text-decoration-none fw-semibold small">Shop all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-3 g-md-4">
+    {% for product in featured_products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      {% include "partials/_product_card.html" %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Promo Split Banner -->
+<section class="container py-4">
+  <div class="bg-dark text-white rounded-4 p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+    <div>
+      <span class="badge text-bg-warning mb-2">Promo Spotlight</span>
+      <h2 class="h3 fw-bold mb-2">Save 20% on Orders {{ currency_symbol }}150+ with <code class="text-warning">SAVE20</code></h2>
+      <p class="text-secondary mb-0">Or use <strong class="text-white">WELCOME10</strong> for 10% off your first purchase. Applied directly in your bag.</p>
+    </div>
+    <a href="{{ url_for('main.shop') }}" class="btn btn-gold btn-lg flex-shrink-0">Claim Offer</a>
+  </div>
+</section>
+
+<!-- Bestsellers & New Arrivals Tabs -->
+<section class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h4 fw-bold mb-0">Trending Now</h2>
+    <ul class="nav nav-pills" id="trendingTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="bestsellers-tab" data-bs-toggle="pill" data-bs-target="#bestsellers-pane" type="button" role="tab">Bestsellers</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="arrivals-tab" data-bs-toggle="pill" data-bs-target="#arrivals-pane" type="button" role="tab">New Arrivals</button>
+      </li>
+    </ul>
+  </div>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="bestsellers-pane" role="tabpanel">
+      <div class="row g-3 g-md-4">
+        {% for product in bestsellers %}
+        <div class="col-6 col-md-4 col-lg-3">
+          {% include "partials/_product_card.html" %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="tab-pane fade" id="arrivals-pane" role="tabpanel">
+      <div class="row g-3 g-md-4">
+        {% for product in new_arrivals %}
+        <div class="col-6 col-md-4 col-lg-3">
+          {% include "partials/_product_card.html" %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Personalized Suggestions -->
+{% if personalized_products %}
+<section class="container py-4">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-stars text-warning fs-4"></i>
+    <div>
+      <h2 class="h4 fw-bold mb-0">Picked For You</h2>
+      <p class="small text-muted mb-0">Personalized recommendations powered by your browsing & purchase signals.</p>
+    </div>
+  </div>
+  <div class="row g-3 g-md-4">
+    {% for product in personalized_products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      {% include "partials/_product_card.html" %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if recently_viewed %}
+<section class="container py-4">
+  <h2 class="h5 fw-bold mb-3">Recently Viewed</h2>
+  <div class="row g-3">
+    {% for product in recently_viewed %}
+    <div class="col-6 col-md-3">
+      {% include "partials/_product_card.html" %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

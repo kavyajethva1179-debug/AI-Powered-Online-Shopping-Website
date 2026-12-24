@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Track Order | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 900px;">
+  <div class="text-center mb-4">
+    <span class="badge text-bg-warning mb-2">Live Shipment Tracker</span>
+    <h1 class="h2 fw-bold">Track Your Order</h1>
+    <p class="text-muted">Enter your Order Number (e.g. <code>NV-2026-10042</code>) or Tracking Number (<code>NVEXP-88492014</code>).</p>
+  </div>
+
+  <form method="GET" action="{{ url_for('orders.track_order') }}" class="bg-white border rounded-4 p-3 p-md-4 shadow-sm mb-4">
+    <div class="input-group input-group-lg">
+      <label for="trackCodeInput" class="visually-hidden">Order or tracking number</label>
+      <input id="trackCodeInput" name="code" type="text" class="form-control" placeholder="NV-2026-10042" value="{{ code or '' }}" required>
+      <button type="submit" class="btn btn-nexacart px-4">Track Order</button>
+    </div>
+  </form>
+
+  {% if order %}
+  {% set stages = ['pending', 'processing', 'shipped', 'delivered'] %}
+  {% set cur_idx = stages.index(order.status) if order.status in stages else 1 %}
+
+  <div class="bg-white border rounded-4 p-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+      <div>
+        <div class="h5 fw-bold mb-0">{{ order.order_number }}</div>
+        <div class="small text-muted">Carrier: {{ order.carrier }} • Tracking: <strong>{{ order.tracking_number }}</strong></div>
+      </div>
+      <div class="text-md-end">
+        <span class="badge fs-6 text-bg-dark">{{ order.status.replace('_', ' ')|title }}</span>
+        {% if order.estimated_delivery %}
+        <div class="small text-muted mt-1">Est. Delivery: {{ order.estimated_delivery.strftime('%b %d, %Y') }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if order.status not in ('cancelled', 'return_requested', 'returned') %}
+    <div class="track-steps mb-4">
+      {% for st in stages %}
+      <div class="track-step {% if loop.index0 < cur_idx %}completed{% elif loop.index0 == cur_idx %}active{% endif %}">
+        <i class="bi {{ 'bi-check-circle-fill text-success' if loop.index0 <= cur_idx else 'bi-circle text-muted' }} fs-4 d-block mb-1"></i>
+        <div class="fw-bold small text-uppercase">{{ st }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2 class="h6 fw-bold mb-3">Tracking History</h2>
+    <div class="list-group list-group-flush">
+      {% for ev in order.tracking_events %}
+      <div class="list-group-item px-0">
+        <div class="d-flex justify-content-between">
+          <strong class="small text-uppercase">{{ ev.status.replace('_', ' ') }}</strong>
+          <span class="small text-muted">{{ ev.created_at.strftime('%b %d, %Y %H:%M') if ev.created_at else '' }}</span>
+        </div>
+        <div class="small">{{ ev.description }}</div>
+        <div class="text-muted" style="font-size: 0.78rem;"><i class="bi bi-geo-alt me-1"></i>{{ ev.location }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

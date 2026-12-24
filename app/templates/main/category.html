@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} | {{ app_name }}{% endblock %}
+{% block meta_description %}{{ category.description }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="bg-dark text-white rounded-4 p-4 p-md-5 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2 small">
+          <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}" class="text-secondary">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('main.shop') }}" class="text-secondary">Shop</a></li>
+          <li class="breadcrumb-item active text-warning" aria-current="page">{{ category.name }}</li>
+        </ol>
+      </nav>
+      <h1 class="h2 fw-bold mb-2">{{ category.name }}</h1>
+      <p class="text-secondary mb-0">{{ category.description }}</p>
+    </div>
+    <form method="GET" class="d-flex align-items-center gap-2">
+      <select name="sort" class="form-select form-select-sm bg-light" onchange="this.form.submit()">
+        <option value="popular" {% if request.args.get('sort', 'popular') == 'popular' %}selected{% endif %}>Sort: Popular</option>
+        <option value="price_asc" {% if request.args.get('sort') == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if request.args.get('sort') == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        <option value="newest" {% if request.args.get('sort') == 'newest' %}selected{% endif %}>Newest</option>
+      </select>
+    </form>
+  </div>
+
+  {% if products %}
+  <div class="row g-3 g-md-4">
+    {% for product in products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      {% include "partials/_product_card.html" %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-white border rounded-4 p-5 text-center">
+    <p class="text-muted mb-3">No products in this category match the current filters.</p>
+    <a href="{{ url_for('main.shop') }}" class="btn btn-nexacart btn-sm">Browse All Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

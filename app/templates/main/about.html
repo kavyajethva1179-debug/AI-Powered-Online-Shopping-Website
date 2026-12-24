@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}About Us | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row align-items-center g-5 mb-5">
+    <div class="col-lg-6">
+      <span class="badge text-bg-warning mb-2">Our Story</span>
+      <h1 class="display-6 fw-bold mb-3">
+        {{ site_contents['about_story'].title if 'about_story' in site_contents else 'Design-Forward Commerce Without Compromise' }}
+      </h1>
+      <p class="lead text-secondary">
+        {{ site_contents['about_story'].body if 'about_story' in site_contents else 'NexaCart curates high-craft essentials across electronics, apparel, home living, and recovery wellness.' }}
+      </p>
+      <div class="row g-3 mt-4">
+        <div class="col-4"><div class="h3 fw-bold mb-0">50K+</div><div class="small text-muted">Orders Delivered</div></div>
+        <div class="col-4"><div class="h3 fw-bold mb-0">4.9/5</div><div class="small text-muted">Average Rating</div></div>
+        <div class="col-4"><div class="h3 fw-bold mb-0">30-Day</div><div class="small text-muted">Easy Returns</div></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <img src="{{ url_for('static', filename='img/hero-banner.png') }}" alt="NexaCart Studio Collection" class="img-fluid rounded-4 shadow-sm">
+    </div>
+  </div>
+</div>
+{% endblock %}
